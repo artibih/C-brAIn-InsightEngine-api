@@ -1,0 +1,24 @@
+﻿version: "3.8"
+
+services:
+  apigateway:
+    image: cbrain/api:latest
+    restart: unless-stopped
+    ports:
+      - "5006:8080"
+    environment:
+      - ASPNETCORE_URLS=https://+:443;http://+:8080
+      - ASPNETCORE_Kestrel__Certificates__Default__Path=${CERT_PATH}
+      - ASPNETCORE_Kestrel__Certificates__Default__Password=${CERT_PASSWORD}
+      - Cbrain_CONNECTION_STRING=${Cbrain_CONNECTION_STRING}
+    volumes:
+      - ./certs:/https:ro
+      - /etc/ssl/certs:/etc/ssl/certs:ro
+      - ./logs/Cbrain-api:/app/logs
+    networks:
+      - Cbrain_network
+    user: root
+
+networks:
+  Cbrain_network:
+    external: true
